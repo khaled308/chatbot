@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from api.routes import auth, conversations, users, chat
+from core.exceptions import AppError
 
 app = FastAPI()
 
@@ -55,6 +56,17 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
                 "code": 422,
                 "details": exc.errors(),
             },
+        },
+    )
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": {"message": exc.message, "code": exc.status_code},
         },
     )
 
