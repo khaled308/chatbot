@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+from sqlalchemy.orm import Session
+from api import dependencies
+from models import User
 
 router = APIRouter()
 
@@ -13,6 +17,11 @@ def update_profile():
     return {}
 
 
-@router.get("/{username}")
-def get_user(username: str = Path(min_length=3, max_length=30)):
-    return {"username": username}
+@router.get("/{user_id}")
+def get_user(user_id: int, db: Annotated[Session, Depends(dependencies.get_db)]):
+    user = db.get(User, user_id)
+
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return user

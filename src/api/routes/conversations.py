@@ -1,8 +1,10 @@
+from sqlalchemy import select
 from fastapi import APIRouter, Path, Query, status, Depends
 from sqlalchemy.orm import Session
 from typing import Literal
 from schemas import conversation
 from api import dependencies
+from models import User
 
 router = APIRouter()
 
@@ -10,12 +12,22 @@ router = APIRouter()
 @router.get("")
 def get_conversations(
     limit: int = Query(default=10, ge=1, le=100),
-    page: int = Query(default=1, gt=1),
+    page: int = Query(default=1, ge=1),
     search: str | None = Query(default=None, min_length=1),
     sorted_by: Literal["created_at", "updated_at"] = "created_at",
     db: Session = Depends(dependencies.get_db),
 ):
-    return {"limit": limit, "page": page, "search": search, "sorted_by": sorted_by}
+    statement = select(User)
+    result = db.execute(statement)
+    conversations = result.scalars().all()
+
+    return {
+        "limit": limit,
+        "page": page,
+        "search": search,
+        "sorted_by": sorted_by,
+        "conversations": conversations,
+    }
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
