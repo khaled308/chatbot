@@ -59,7 +59,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
         </button>
 
         <p className="login-demo">
-          Demo account: <code>user@example.com</code> / <code>123456</code>
+          Demo account: <code>user@example.com</code> / <code>12345678</code>
         </p>
       </form>
     </div>
