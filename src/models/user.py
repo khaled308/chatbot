@@ -6,6 +6,7 @@ from sqlalchemy import (
     Enum as SAEnum,
     func,
     Boolean,
+    Integer,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core import database
@@ -34,6 +35,9 @@ class User(database.Base):
         ),
         default=UserRole.USER,
         server_default=UserRole.USER.value,
+    )
+    token_version: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
     )
     refresh_token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
     refresh_token_expires_at: Mapped[datetime | None] = mapped_column(

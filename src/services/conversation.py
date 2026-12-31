@@ -11,7 +11,7 @@ def list_conversations(db: Session, user_id: int, params: ListParams):
 
 
 def get_conversation(db: Session, conversation_id: int, user_id: int):
-    conversation = repo.get_by_id(db, conversation_id, user_id)
+    conversation = repo.get_by_id(db, user_id, conversation_id)
     if conversation is None:
         raise NotFoundError(f"/conversation/{conversation_id}")
     return conversation
@@ -21,6 +21,16 @@ def delete_conversation(db: Session, conversation_id: int, user_id: int):
     conversation = get_conversation(db, conversation_id, user_id)
     repo.delete(db, conversation)
     db.commit()
+
+
+def update_conversation(
+    db: Session, conversation_id: int, user_id: int, data: ConversationCreate
+):
+    conversation = get_conversation(db, conversation_id, user_id)
+    conversation.title = data.title
+    db.commit()
+    db.refresh(conversation)
+    return conversation
 
 
 def create_conversation(db: Session, data: ConversationCreate, user_id: int):

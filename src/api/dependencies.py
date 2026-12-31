@@ -24,9 +24,13 @@ def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer_scheme)],
     db: DbSession,
 ) -> User:
-    user_id = decode_token(credentials.credentials, "access")
-    user = user_repo.get_by_id(db, user_id) if user_id else None
-    if user is None or not user.is_active:
+    claims = decode_token(credentials.credentials, "access")
+    user = user_repo.get_by_id(db, claims.user_id) if claims else None
+    if (
+        user is None
+        or not user.is_active
+        or claims.token_version != user.token_version
+    ):
         raise HTTPException(
             401, "Invalid or expired token", {"WWW-Authenticate": "Bearer"}
         )
