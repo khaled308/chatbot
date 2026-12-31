@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import Enum
-from sqlalchemy import ForeignKey, String, DateTime, func, Enum as SAEnum
+from sqlalchemy import ForeignKey, DateTime, func, Enum as SAEnum, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core import database
 
@@ -21,7 +21,7 @@ class Message(database.Base):
         ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
-    content: Mapped[str] = mapped_column(String(5000))
+    content: Mapped[str] = mapped_column(Text, nullable=False)
 
     role: Mapped[MessageRole] = mapped_column(
         SAEnum(

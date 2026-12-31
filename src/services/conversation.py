@@ -2,12 +2,27 @@ from sqlalchemy.orm import Session
 from models import Conversation
 from repositories import conversation as repo
 from core.exceptions import NotFoundError
-from schemas.conversation import ConversationCreate
+from schemas.conversation import ConversationCreate, ConversationResponse
 from schemas.common import ListParams
 
 
-def list_conversations(db: Session, user_id: int, params: ListParams):
-    return repo.get_all(db, user_id, params)
+def list_conversations(
+    db: Session, user_id: int, params: ListParams
+) -> list[ConversationResponse]:
+    conversations = repo.get_all(db, user_id, params)
+    previews = repo.get_previews(db, [conversation.id for conversation in conversations])
+
+    return [
+        ConversationResponse(
+            id=conversation.id,
+            user_id=conversation.user_id,
+            title=conversation.title,
+            created_at=conversation.created_at,
+            updated_at=conversation.updated_at,
+            preview=previews.get(conversation.id),
+        )
+        for conversation in conversations
+    ]
 
 
 def get_conversation(db: Session, conversation_id: int, user_id: int):
