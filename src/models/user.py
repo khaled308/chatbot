@@ -35,6 +35,10 @@ class User(database.Base):
         default=UserRole.USER,
         server_default=UserRole.USER.value,
     )
+    refresh_token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    refresh_token_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

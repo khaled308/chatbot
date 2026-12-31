@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_name: str = "Chatbot"
     debug: bool = False
     database_url: str
+    jwt_secret: str
 
 
 settings = Settings()
