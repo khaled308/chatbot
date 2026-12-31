@@ -18,6 +18,3 @@ dependencies = [
     "python-dotenv",
     "python-multipart",
 ]
-
-[tool.vercel]
-entrypoint = "src/main.py:app"
