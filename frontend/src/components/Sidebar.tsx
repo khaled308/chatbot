@@ -6,6 +6,7 @@ interface SidebarProps {
   me: Me | null;
   conversations: Conversation[];
   selectedId: number | null;
+  drafting: boolean;
   open: boolean;
   onSelect: (id: number) => void;
   onNew: () => void;
@@ -34,6 +35,7 @@ export function Sidebar({
   me,
   conversations,
   selectedId,
+  drafting,
   open,
   onSelect,
   onNew,
@@ -79,7 +81,12 @@ export function Sidebar({
       </label>
 
       <div className="conversation-list">
-        {groups.length === 0 && <p className="empty-note">No chats yet.</p>}
+        {drafting && (
+          <div className="conversation active" aria-current="true">
+            <span className="conversation-title">New chat</span>
+          </div>
+        )}
+        {groups.length === 0 && !drafting && <p className="empty-note">No chats yet.</p>}
         {groups.map((group) => (
           <section key={group.label}>
             <h2>{group.label}</h2>

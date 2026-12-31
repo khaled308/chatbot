@@ -35,6 +35,7 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [model, setModel] = useState("model");
@@ -49,6 +50,7 @@ export default function App() {
   const isMobile = useMediaQuery("(max-width: 860px)");
   const selectedRef = useRef<number | null>(null);
   const skipLoadRef = useRef<number | null>(null);
+  const draftSeq = useRef(0);
 
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
 
@@ -157,6 +159,7 @@ export default function App() {
     setStreaming(true);
 
     let conversationId = target;
+    const seq = draftSeq.current;
 
     try {
       await streamChat(
@@ -164,10 +167,14 @@ export default function App() {
         {
           onMeta: ({ conversation_id }) => {
             conversationId = conversation_id;
-            if (target === null) {
+            // A New chat press while the answer streams moves the user off this
+            // draft; only adopt the new conversation if they are still on it.
+            if (target === null && draftSeq.current === seq) {
               skipLoadRef.current = conversation_id;
               selectedRef.current = conversation_id;
               setSelectedId(conversation_id);
+              setDrafting(false);
+              reload();
             }
           },
           onToken: (token) => {
@@ -215,6 +222,7 @@ export default function App() {
       setToast("Could not delete that chat");
     }
     setSelectedId(null);
+    setDrafting(false);
     setMessages([]);
     setTags([]);
     reload();
@@ -244,6 +252,7 @@ export default function App() {
     setMe(null);
     setConversations([]);
     setSelectedId(null);
+    setDrafting(false);
     setMessages([]);
   };
 
@@ -264,7 +273,7 @@ export default function App() {
     );
   }
 
-  const listMode = isMobile && selectedId === null;
+  const listMode = isMobile && selectedId === null && !drafting;
 
   return (
     <div className={`shell${listMode ? " list-mode" : ""}`}>
@@ -275,11 +284,15 @@ export default function App() {
           conversations={conversations}
           selectedId={selectedId}
           open={sidebarOpen}
+          drafting={drafting}
           onSelect={(id) => {
+            setDrafting(false);
             setSelectedId(id);
             setError(null);
           }}
           onNew={() => {
+            draftSeq.current += 1;
+            setDrafting(true);
             setSelectedId(null);
             setMessages([]);
             setTags([]);
@@ -293,6 +306,7 @@ export default function App() {
         />
         <Thread
           conversation={conversation}
+          drafting={drafting}
           messages={messages}
           tags={tags}
           model={model}

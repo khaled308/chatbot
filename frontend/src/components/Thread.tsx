@@ -6,6 +6,7 @@ import { Markdown } from "./Markdown";
 
 interface ThreadProps {
   conversation: Conversation | null;
+  drafting: boolean;
   messages: Message[];
   tags: Tag[];
   model: string;
@@ -21,6 +22,7 @@ interface ThreadProps {
 
 export function Thread({
   conversation,
+  drafting,
   messages,
   tags,
   model,
@@ -66,7 +68,7 @@ export function Thread({
           </div>
         </div>
 
-        <span className="mobile-title">{conversation?.title ?? "Chatbot"}</span>
+        <span className="mobile-title">{conversation?.title ?? (drafting ? "New chat" : "Chatbot")}</span>
 
         <div className="thread-header-right">
           <button type="button" className="icon-button" onClick={onShare} aria-label="Copy conversation" title="Copy conversation">
