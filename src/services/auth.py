@@ -24,7 +24,9 @@ def issue_tokens(db: Session, user: User) -> TokenResponse:
     db.commit()
 
     return TokenResponse(
-        access_token=create_token(user.id, "access", timedelta(minutes=15)),
+        access_token=create_token(
+            user.id, "access", timedelta(minutes=15), user.token_version
+        ),
         refresh_token=refresh_token,
     )
 
@@ -68,5 +70,8 @@ def refresh(db: Session, token: str) -> TokenResponse:
 
 
 def logout(db: Session, token: str) -> None:
-    user_repo.consume_refresh_token(db, hash_token(token))
+    user_id = user_repo.consume_refresh_token(db, hash_token(token))
+    user = user_repo.get_by_id(db, user_id) if user_id else None
+    if user is not None:
+        user.token_version += 1
     db.commit()

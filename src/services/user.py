@@ -26,6 +26,7 @@ def change_password(db: Session, user: User, data: PasswordChangeRequest) -> Non
         raise AppError("Current password is incorrect", 400)
 
     user.password_hash = password_hasher.hash(data.new_password)
+    user.token_version += 1
     user.refresh_token_hash = None
     user.refresh_token_expires_at = None
     db.commit()
