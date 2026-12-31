@@ -27,3 +27,9 @@ class UserResponse(BaseModel):
     name: str
     email: EmailStr
     role: UserRole
+
+
+class UserUpdate(BaseModel):
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30)
+    ]

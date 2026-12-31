@@ -12,3 +12,13 @@ class ListParams(BaseModel):
     @property
     def offset(self) -> int:
         return (self.page - 1) * self.limit
+
+
+class MessageListParams(BaseModel):
+    limit: int = Field(default=50, ge=1, le=100)
+    page: int = Field(default=1, ge=1)
+    search: str | None = Field(default=None, min_length=1)
+
+    @property
+    def offset(self) -> int:
+        return (self.page - 1) * self.limit
