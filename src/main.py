@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from api.routes import auth, conversations, users, chat
+from api.routes import auth, conversations, tags, users, chat
 from core.exceptions import AppError
 
 app = FastAPI()
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(conversations.router, prefix="/conversations", tags=["conversation"])
 app.include_router(users.router, prefix="/users", tags=["users"])
+app.include_router(tags.router, prefix="/tags", tags=["tag"])
 app.include_router(chat.router, prefix="/chat", tags=["Chat"])
 
 

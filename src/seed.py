@@ -35,15 +35,20 @@ def seed():
                 db.add(user)
             users[email] = user
 
-        tags = {}
-        for name in TAGS:
-            tag = db.scalar(select(Tag).where(Tag.name == name).limit(1))
-            if tag is None:
-                tag = Tag(name=name)
-                db.add(tag)
-            tags[name] = tag
-
         db.flush()  # gives new users their ids
+
+        tags = {}
+        for email, user in users.items():
+            for name in TAGS:
+                tag = db.scalar(
+                    select(Tag)
+                    .where(Tag.user_id == user.id, Tag.name == name)
+                    .limit(1)
+                )
+                if tag is None:
+                    tag = Tag(name=name, user_id=user.id)
+                    db.add(tag)
+                tags[(email, name)] = tag
 
         for email, title, tag_names in CONVERSATIONS:
             user = users[email]
@@ -57,7 +62,7 @@ def seed():
                     Conversation(
                         title=title,
                         user=user,
-                        tags=[tags[n] for n in tag_names],
+                        tags=[tags[(email, n)] for n in tag_names],
                     )
                 )
 

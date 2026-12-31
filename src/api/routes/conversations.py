@@ -3,10 +3,12 @@ from typing import Annotated
 from schemas import conversation
 from schemas.common import ListParams, MessageListParams
 from schemas.message import MessageCreateRequest, MessageResponse
+from schemas.tag import TagResponse
 from api.dependencies import CurrentUser, DbSession
 from models import MessageRole
 from services import conversation as conversation_service
 from services import message as message_service
+from services import tag as tag_service
 
 router = APIRouter()
 
@@ -102,3 +104,37 @@ def create_message(
     return message_service.create_message(
         db, conversation, MessageRole.USER, data.content
     )
+
+
+@router.get("/{conversation_id}/tags", response_model=list[TagResponse])
+def list_conversation_tags(
+    db: DbSession,
+    user: CurrentUser,
+    conversation_id: int = Path(gt=0),
+):
+    conversation = conversation_service.get_conversation(db, conversation_id, user.id)
+    return tag_service.list_conversation_tags(conversation)
+
+
+@router.post("/{conversation_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+def attach_tag(
+    db: DbSession,
+    user: CurrentUser,
+    conversation_id: int = Path(gt=0),
+    tag_id: int = Path(gt=0),
+):
+    conversation = conversation_service.get_conversation(db, conversation_id, user.id)
+    tag_service.attach_tag(db, conversation, tag_id, user.id)
+
+
+@router.delete(
+    "/{conversation_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+def detach_tag(
+    db: DbSession,
+    user: CurrentUser,
+    conversation_id: int = Path(gt=0),
+    tag_id: int = Path(gt=0),
+):
+    conversation = conversation_service.get_conversation(db, conversation_id, user.id)
+    tag_service.detach_tag(db, conversation, tag_id, user.id)
