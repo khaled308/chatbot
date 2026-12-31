@@ -1,4 +1,9 @@
+import sys
 import time
+from pathlib import Path
+
+# Allow the app to be imported as a file (Vercel) as well as with src on the path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
