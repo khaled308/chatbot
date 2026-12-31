@@ -14,6 +14,7 @@ async def generate_response(messages: list[dict[str, str]]):
         model=settings.llm_model,
         messages=messages,
         stream=True,
+        max_tokens=settings.max_reply_tokens,
     )
 
     async for chunk in stream:

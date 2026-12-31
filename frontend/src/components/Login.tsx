@@ -57,6 +57,10 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
         <button type="submit" className="primary" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
+
+        <p className="login-demo">
+          Demo account: <code>user@example.com</code> / <code>123456</code>
+        </p>
       </form>
     </div>
   );

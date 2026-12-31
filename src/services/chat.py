@@ -1,11 +1,14 @@
 import json
 import logging
+from datetime import datetime, time, timezone
 
 from sqlalchemy.orm import Session
 
 import openai
 
+from core.config import settings
 from core.database import SessionLocal
+from core.exceptions import AppError
 from llm.client import generate_response
 from llm.context import build_context
 from llm.prompts import SYSTEM_PROMPT
@@ -41,6 +44,18 @@ def start_message(
     Everything that can fail with a normal HTTP status happens here, so a bad
     conversation id never reaches the stream and leaves a half-open 200 response.
     """
+    if settings.daily_message_limit > 0:
+        start_of_day = datetime.combine(
+            datetime.now(timezone.utc).date(), time.min, tzinfo=timezone.utc
+        )
+        used = message_repo.count_user_messages_since(db, user_id, start_of_day)
+        if used >= settings.daily_message_limit:
+            raise AppError(
+                f"Daily message limit reached ({settings.daily_message_limit} messages). "
+                "Try again tomorrow.",
+                429,
+            )
+
     if conversation_id is None:
         conversation = conversation_service.create_conversation(
             db, ConversationCreate(title=_title_from(content)), user_id

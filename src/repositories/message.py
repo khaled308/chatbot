@@ -1,7 +1,9 @@
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from models import Message, MessageRole
+from models import Conversation, Message, MessageRole
 from schemas.common import MessageListParams
 
 
@@ -36,3 +38,17 @@ def get_recent(db: Session, conversation_id: int, limit: int = 30):
         .limit(limit)
     )
     return list(reversed(db.scalars(statement).all()))
+
+
+def count_user_messages_since(db: Session, user_id: int, since: datetime) -> int:
+    statement = (
+        select(func.count())
+        .select_from(Message)
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(
+            Conversation.user_id == user_id,
+            Message.role == MessageRole.USER,
+            Message.created_at >= since,
+        )
+    )
+    return db.scalar(statement) or 0
