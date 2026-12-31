@@ -1,9 +1,15 @@
 from fastapi import APIRouter
 from schemas import chat
+from services import chat as chat_service
+from api.dependencies import CurrentUser, DbSession
 
 router = APIRouter()
 
 
-@router.post("", response_model=chat.ChatResponse)
-def send_message(data: chat.ChatRequest):
-    return {"response": f"You said: {data.message}", "conversation_id": 1}
+@router.post("")
+async def send_message(db: DbSession, user: CurrentUser, data: chat.ChatRequest):
+
+    response = await chat_service.send_message(
+        db, data.conversation_id, user.id, data.message
+    )
+    return response

@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     debug: bool = False
     database_url: str
     jwt_secret: str
+    llm_api_key: str
+    llm_base_url: str
+    llm_model: str
 
 
 settings = Settings()
