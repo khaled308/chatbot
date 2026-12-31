@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from core.config import settings
 from core.exceptions import AppError
 from core.security import DUMMY_HASH, create_token, password_hasher
 from models import User
@@ -31,7 +32,20 @@ def issue_tokens(db: Session, user: User) -> TokenResponse:
     )
 
 
+def allowed_to_register(email: str) -> bool:
+    """Open registration unless REGISTRATION_ALLOWED_EMAILS lists addresses."""
+    allowed = [
+        item.strip().lower()
+        for item in settings.registration_allowed_emails.split(",")
+        if item.strip()
+    ]
+    return not allowed or email.lower() in allowed
+
+
 def register(db: Session, data: RegisterRequest) -> User:
+    if not allowed_to_register(data.email):
+        raise AppError("Registration is limited to invited emails", 403)
+
     if user_repo.get_by_email(db, data.email):
         raise AppError("Email already registered", 409)
 
